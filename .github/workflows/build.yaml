@@ -1,8 +1,9 @@
 name: Build
 
 # Every push and PR: contract checks, every example validated, host unit tests of the
-# C++ helpers, the flash layout against its baseline, and a full compile of the
-# reference device (examples/must-pv18.yaml). Manual dispatch compiles every example.
+# C++ helpers, the inverter writes per device settings, the flash layout against its
+# baseline, and a full compile of the reference device (examples/must-pv18.yaml).
+# Manual dispatch compiles every example.
 
 on:
   push:
@@ -28,6 +29,8 @@ jobs:
         run: pip install esphome==2026.10.0
       - name: Host unit tests (components/blackout/blackout_helpers.h)
         run: python tools/helpers_test.py
+      - name: What the firmware writes to the inverter (48 V, 24 V, read only)
+        run: python tools/inverter_writes_test.py
       - name: Contract checks + validate every example
         run: python tools/esphome_check.py all
       - name: Flash layout unchanged (restored settings survive a flash)

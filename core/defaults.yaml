@@ -4,6 +4,11 @@
 # 190 Ah, a weak line in Ukraine); the comments say where each one came from.
 substitutions:
   updates: 30s   # inverter poll interval
+  # "1" = first run on a new inverter: the control logic runs and shows what it would do,
+  # but writes nothing to the inverter. The inverter's own setting entities (Max Grid
+  # Charger current and the like) still write when somebody changes them by hand.
+  # "0" does not enable an untested adapter: its own writes_enabled stays in charge.
+  read_only: "0"
   # Local time zone: the night tariff hours and the morning stop are wall-clock times.
   timezone: Europe/Kyiv
 
@@ -118,7 +123,12 @@ substitutions:
   #
   # 49.0 V = 3.06 V/cell, roughly 8-12% on the LiFePO4 curve. Keep it paired with
   # critical_low_soc below, and keep both well above the BMS cut-off.
-  batt_stop_dischg_v: "49.0"
+  #
+  # Counted from battery_cells_s: 49.0 V on 16S, 24.5 V on 8S. A fixed 49.0 V on an 8S pack
+  # is a full battery to the curve, and the inverter was asked to stop discharging at 29.2 V.
+  # Override it with plain pack volts ("24.0"); the build fails on a value outside
+  # 2.80-3.30 V/cell (see core/heal.yaml).
+  batt_stop_dischg_v: "${battery_cells_s} * blackout::CELL_V_DISCHARGE_STOP"
 
   critical_low_soc: "15.0"
   critical_high_soc: "99.0"

@@ -99,6 +99,9 @@ Passed by each adapter as `vars` of the shared sync package:
 | `stop_by_soc` | stop registers take SoC % (else pack voltage) | 0 | 0 | 1 | 0 |
 | `writes_enabled` | write to the inverter at all | 1 | 0 | 0 | 0 |
 
+The device file's `read_only: "1"` holds writes back on top of `writes_enabled`, on any adapter;
+it never turns writes on.
+
 An adapter without a setting the sync names declares an internal placeholder with that id:
 ESPHome checks every `id()` in a lambda, even one compiled out.
 

@@ -82,6 +82,8 @@ text_sensor:
     update_interval: 10s
     lambda: |-
       std::string status = "";
+      // Read-only run: the rest of the line is what the device would do, not what it does.
+      const std::string prefix = ${read_only} ? "👁️ Read only | " : "";
       float soc = id(battery_state_of_charge).state;
       float voltage = id(battery_voltage_sensor).state;
       float current = id(active_charge_amps);
@@ -96,7 +98,7 @@ text_sensor:
         } else {
           snprintf(buf, sizeof(buf), "🔒 MANUAL | %d%% / %.1fV", (int)soc, voltage);
         }
-        return std::string(buf);
+        return prefix + std::string(buf);
       }
       
       if (id(manual_charge_active)) {
@@ -151,7 +153,7 @@ text_sensor:
         status += " ⚡";
       }
 
-      return status;
+      return prefix + status;
 
 
 

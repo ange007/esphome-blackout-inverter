@@ -94,6 +94,16 @@ static const float CELL_V_MAX = 3.600f;
 
 static inline float max_stop_voltage(float cells) { return cells * CELL_V_MAX; }
 
+// Default discharge cut-off per cell: 49.0 V on 16S, 24.5 V on 8S (batt_stop_dischg_v).
+static constexpr float CELL_V_DISCHARGE_STOP = 3.0625f;
+
+// Is a discharge cut-off plausible for this cell count? Checked at build time: a 48 V value
+// on a 24 V pack (or the reverse) must not reach an inverter. The window is 0-50% on the
+// curve above; the margin is for rounding (44.8 V / 16 is a hair off 2.80).
+static constexpr bool discharge_stop_sane(float v, float cells) {
+  return cells > 0.0f && v >= cells * 2.795f && v <= cells * 3.305f;
+}
+
 // Clamp a pack voltage into the window [3.00, CELL_V_MAX] V/cell.
 // NaN resolves to the maximum so a bad read can never lower the cut-off below what
 // the inverter needs to finish a charge.

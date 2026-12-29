@@ -219,6 +219,7 @@ substitutions:
   api_key: !secret api_key
   ota_password: !secret ota_password
   # battery_cells_s: "16"      # any setting from core/defaults.yaml goes here
+  # read_only: "1"             # first run: read, show, write nothing (not in v1.0.0, see below)
 
 packages:
   blackout:
@@ -255,12 +256,29 @@ Check in the device file's `substitutions:` (full list: [docs/settings.md](docs/
 - `battery_cells_s`: cells in series (16 = 48 V).
 - `night_start_hour` / `night_end_hour`: the night window (your night-rate hours, if any); `timezone`.
 - `batt_stop_dischg_v` and `critical_low_soc`: the bottom of the usable range, written to
-  the inverter at boot. Keep them paired and above the BMS cut-off.
+  the inverter at boot. Keep them paired and above the BMS cut-off. The cut-off follows from
+  the cell count (49.0 V on 16S, 24.5 V on 8S); if you set your own, the build refuses a value
+  outside 2.80-3.30 V per cell. **v1.0.0 has a fixed 49.0 V: on a 24 V pack set `"24.5"` there.**
 - `reserve_hours_reserve`: hours of autonomy in the Reserve strategy. Rough check:
   `R ≈ 15 + 100 × (load_W × hours / 0.87 + 27 × hours) / (Ah × cells × 3.2)`;
   200 Ah, 16S, 500 W, 6 h gives ~50%.
 
 After the flash, set `Battery Capacity` (Ah) in Home Assistant. The reserve is computed from it.
+
+### First run on a new inverter: read only
+
+Releases after v1.0.0 have `read_only: "1"` (v1.0.0 ignores it and writes at once). The control
+logic runs, `[EH] Charge Status` starts with `👁️ Read only`, and nothing is written to the
+inverter: status and notifications show what the device *would* do.
+
+1. Flash with `read_only: "1"`. Note the current values of the inverter's setting entities
+   (charge current, stop voltages, energy mode, charger priority): that is your way back.
+2. For a day, compare SoC, battery voltage, load and grid voltage with the inverter's display
+   and the BMS. If they differ, stop here: the model may use other registers.
+3. Set `read_only: "0"`, flash again and watch the first charge.
+
+The inverter's own setting entities still write when somebody changes them by hand. In this
+mode the inverter charges by its own settings, so do not leave it on by accident.
 
 ### Updates and saved settings
 
@@ -301,6 +319,7 @@ until a live unit has proved the readings. Contract and rules:
 | `python tools/esphome_check.py all` | contract checks + `esphome config` of every example |
 | `python tools/esphome_check.py compile --config examples/must-pv18.yaml` | full compile (C++) |
 | `python tools/helpers_test.py` | unit tests of `components/blackout/blackout_helpers.h` (g++) |
+| `python tools/inverter_writes_test.py` | what the shipped lambdas write on 48 V, 24 V and read only (g++, no inverter) |
 | `python tools/prefs_layout.py --config examples/must-pv18.yaml --check tools/prefs_layout.expected.txt` | saved-settings flash layout unchanged |
 | `python tools/outage_plan_test.py` | the outage-plan macro on a running Home Assistant (`HASS_URL`, `HASS_TOKEN`) |
 
