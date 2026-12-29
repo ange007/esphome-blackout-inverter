@@ -26,6 +26,8 @@ The big files (`core/control.yaml`, the adapters): search first, then read with 
 - Any YAML change: `python tools/esphome_check.py all` (contract checks + every example).
 - Any C++ (lambdas, `blackout_helpers.h`): `python tools/esphome_check.py compile --config examples/must-pv18.yaml`;
   `config` does not compile C++. Header changes also: `python tools/helpers_test.py` (needs g++).
+- Anything that changes what is written to the inverter: `python tools/inverter_writes_test.py`
+  (runs the shipped lambdas on the host for 48 V, 24 V and `read_only`; needs g++).
 - Anything that might add, remove or reorder a restored item:
   `python tools/prefs_layout.py --config examples/must-pv18.yaml --check tools/prefs_layout.expected.txt`.
 - The outage-plan macro: `python tools/outage_plan_test.py` against a running Home Assistant.

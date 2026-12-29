@@ -20,6 +20,7 @@
 #   cap_grid_only   1 = has UTI (utility only); 0 = a grid-fed session uses SUB
 #   stop_by_soc     1 = the stop registers take SoC %; 0 = pack voltage
 #   writes_enabled  0 = untested adapter: nothing is ever written to the inverter
+# The device file can hold writes back on a tested adapter too: read_only: "1".
 #
 # Reconcile (docs/design/adapter-contract.md): the scripts only store what the core
 # wants. The core calls bi_sync once at the end of each pass (and after each user action),
@@ -157,6 +158,15 @@ script:
             if (!warned) {
               ESP_LOGW("adapter", "${adapter_name}: UNTESTED adapter, inverter writes are disabled "
                        "(writes_enabled: \"0\"). Check every reading first, see the adapter header.");
+              warned = true;
+            }
+            return;
+          }
+          if (${read_only}) {
+            static bool warned = false;
+            if (!warned) {
+              ESP_LOGW("adapter", "${adapter_name}: read-only run, nothing is written to the inverter. "
+                       "Compare the readings with its display, then set read_only: \"0\".");
               warned = true;
             }
             return;
@@ -329,7 +339,7 @@ script:
       amps: float
     then:
       - lambda: |-
-          if (!${writes_enabled}) return;
+          if (!${writes_enabled} || ${read_only}) return;
           if (id(bi_data_ms) == 0 || millis() - id(bi_data_ms) > 150000UL) return;
           float a = amps;
           if (isnan(a) || a < ${charge_amps_start}) a = ${charge_amps_start};

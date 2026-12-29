@@ -85,6 +85,18 @@ int main() {
   CHECK(writes < 40);
   // charge_stop_voltage(100) is the open ceiling the core asks for when idle
   APPROX(charge_stop_voltage(100.0f, 16), max_stop_voltage(16), 0.001f);
+  // Discharge cut-off: default per cell survives the volts -> SoC -> volts trip to the adapter
+  for (float cells : {8.0f, 16.0f, 24.0f}) {
+    const float v = cells * CELL_V_DISCHARGE_STOP;
+    CHECK(discharge_stop_sane(v, cells));
+    APPROX(soc_to_voltage(voltage_to_soc(v, cells), cells), v, 0.01f);
+  }
+  CHECK(16.0f * CELL_V_DISCHARGE_STOP == 49.0f);
+  CHECK(discharge_stop_sane(52.0f, 16));       // the inverter's shipped setting
+  CHECK(discharge_stop_sane(44.8f, 16) && discharge_stop_sane(22.4f, 8));
+  CHECK(!discharge_stop_sane(49.0f, 8));       // 48 V value on a 24 V pack
+  CHECK(!discharge_stop_sane(24.5f, 16));      // and the reverse
+  CHECK(!discharge_stop_sane(49.0f, 0));
   printf(fails ? "FAILED %d\n" : "ALL PASSED\n", fails);
   return fails ? 1 : 0;
 }

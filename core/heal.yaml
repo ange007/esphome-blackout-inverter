@@ -175,6 +175,8 @@ esphome:
             // Own the discharge cut-off too. Leaving it to be set by hand is how it ended
             // up at 52.0 V while the reserve maths assumed 25% SoC was reachable.
             {
+              static_assert(blackout::discharge_stop_sane(${batt_stop_dischg_v}, ${battery_cells_s}),
+                            "batt_stop_dischg_v does not fit battery_cells_s: expected 2.80-3.30 V per cell");
               float want = ${batt_stop_dischg_v};
               float want_soc = blackout::voltage_to_soc(want, ${battery_cells_s});
               if (fabsf(id(cmd_discharge_stop) - want_soc) > 0.5f) {

@@ -84,6 +84,8 @@ controls them and puts back any manual change within a minute or two. To set the
 | 🔌 Charging | a charge before the clock is known |
 | 🔒 MANUAL | `Full Manual Mode` |
 
+With `read_only: "1"` the line starts with `👁️ Read only`: the rest is what the device would do.
+
 Then ` 20A` or ` ⬆️5→20A` (ramping), the strategy (☀️ Sun, 🔋 Reserve, 🛡️ Backup), ` R45%`
 (reserve), and ` ⚡` during an outage.
 
@@ -102,12 +104,18 @@ substitutions:
 Values are quoted strings. The defaults are the reference install's: MUST PV18, 16S LiFePO4
 190 Ah, a weak line.
 
+### First run
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `read_only` | 0 | `"1"`: the logic runs and shows what it would do, nothing is written to the inverter. For the first day on a new inverter. Does not turn an untested adapter on. |
+
 ### Battery
 
 | Setting | Default | Meaning |
 |---|---|---|
 | `battery_cells_s` | 16 | LiFePO4 cells in series (8 = 24 V, 16 = 48 V, 24 = 72 V). All voltages follow from it. LiFePO4 only. |
-| `batt_stop_dischg_v` | 49.0 | Inverter's discharge cut-off, written to the inverter at boot. |
+| `batt_stop_dischg_v` | 3.0625 V × cells | Inverter's discharge cut-off, written to the inverter at boot: 49.0 V on 16S, 24.5 V on 8S. Your own value is in pack volts (`"24.0"`); the build refuses one outside 2.80-3.30 V per cell. |
 | `critical_low_soc` | 15 | Bottom of the usable range; under it the grid charges at 40 A. Keep it at or above the SoC of `batt_stop_dischg_v`, so the reserve counts real energy. |
 | `critical_high_soc` | 99 | Overcharge guard for automatic charges. |
 | `critical_safe_soc` | 25 | Above this the critical alarm re-arms. |
